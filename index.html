@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Website perbandingan binary search iteratif dan rekursif menggunakan dataset Students Performance in Exams.">
+  <title>Metric by Sigma - Binary Search Iteratif vs Rekursif</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.5.3/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+  <link rel="icon" type="image/png" href="./assets/images/icon.png">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+  <script type="module" src="./assets/js/app.js"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+    <div class="absolute -left-32 -top-40 h-96 w-96 rounded-full bg-indigo-600/20 blur-3xl"></div>
+    <div class="absolute right-0 top-72 h-96 w-96 rounded-full bg-cyan-500/10 blur-3xl"></div>
+  </div>
+
+  <header class="border-b border-white/10 bg-slate-950/80">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5">
+      <a href="./" class="flex items-center gap-3" aria-label="Sigma Binary Search Lab, beranda">
+        <img src="./assets/images/icon.png" class="w-10 h-10 rounded-xl">
+        <span>
+          <span class="block text-lg font-bold tracking-tight">Metric by Sigma</span>
+          <span class="block text-xs">Binary Search Iteratif vs Rekursif</span>
+        </span>
+      </a>
+      <span class="hidden rounded-full border border-indigo-300/20 bg-indigo-300/10 px-3 py-1.5 text-xs font-medium sm:inline-flex">
+        Kelompok Sigma - S1IF-13-01
+      </span>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-8 px-5 py-8">
+    <section class="grid gap-12 lg:grid-cols-[1.3fr_0.7fr]">
+      <div class="space-y-4">
+        <p class="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-300">Analisis Kompleksitas Algoritma</p>
+        <h1 class="max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl leading-tight">Seberapa cepat <span class="text-indigo-300">Binary Search</span> menemukan data?</h1>
+        <p class="max-w-2xl text-xl leading-relaxed">
+          Cari nilai akhir pada dataset students performance, lalu bandingkan implementasi iteratif dan rekursif melalui pengukuran waktu dan grafik
+        </p>
+      </div>
+      <div class="glass-card rounded-2xl p-5">
+        <p class="text-sm font-semibold">Model nilai akhir</p>
+        <p class="mt-2 text-2xl font-bold">Rata-rata 3 ujian</p>
+        <p class="mt-2 text-sm leading-6">
+          Nilai akhir didefinisikan sebagai (math score + reading score + writing score) / 3.
+          Dataset asli tidak memiliki kolom final score, sehingga nilai ini dihitung oleh aplikasi.
+        </p>
+      </div>
+    </section>
+
+    <section class="glass-card rounded-2xl p-5 sm:p-6" aria-labelledby="dataset-heading">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 id="dataset-heading" class="text-xl font-bold">1. Dataset</h2>
+          <p class="mt-1 text-sm">Dataset <code>data/StudentsPerformance.csv</code> dimuat otomatis saat halaman dibuka.</p>
+        </div>
+        <span id="dataset-status" class="status-pill status-neutral" role="status">Memuat dataset...</span>
+      </div>
+      <div class="mt-5">
+        <button id="load-default-button" class="secondary-button" type="button">
+          <i data-lucide="rotate-ccw" class="mr-2 h-4 w-4"></i> Muat ulang dataset
+        </button>
+      </div>
+      <p id="dataset-message" class="mt-3 text-sm" aria-live="polite"></p>
+      <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="metric-card"><span>Total data</span><strong id="total-records">—</strong></div>
+        <div class="metric-card"><span>Nilai minimum</span><strong id="min-score">—</strong></div>
+        <div class="metric-card"><span>Nilai maksimum</span><strong id="max-score">—</strong></div>
+        <div class="metric-card"><span>Status urutan</span><strong id="sort-status">—</strong></div>
+      </div>
+      <div class="mt-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold">Data terurut menaik berdasarkan nilai akhir</h3>
+          <span id="dataset-table-caption" class="text-xs">Belum ada data.</span>
+        </div>
+        <div class="dataset-scroll mt-3" tabindex="0" role="region" aria-label="Tabel seluruh data dataset, dapat digulir">
+          <table class="data-table w-full min-w-[900px]">
+            <thead>
+              <tr>
+                <th>Indeks</th>
+                <th>Gender</th>
+                <th>Ras/Etnis</th>
+                <th>Pendidikan orang tua</th>
+                <th>Makan siang</th>
+                <th>Kursus persiapan</th>
+                <th>Math</th>
+                <th>Reading</th>
+                <th>Writing</th>
+                <th>Nilai akhir</th>
+              </tr>
+            </thead>
+            <tbody id="dataset-table-body">
+              <tr><td colspan="10" class="py-8 text-center">Dataset belum dimuat.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass-card rounded-2xl p-5 sm:p-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <h2 class="text-xl font-bold">2. Pencarian nilai</h2>
+        <p class="mt-1 text-sm">Pilih algoritma dan masukkan nilai akhir yang ingin dicari.</p>
+        <form id="search-form" class="mt-5 space-y-4">
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium">Algoritma pencarian</span>
+            <select id="algorithm-select" class="form-control">
+              <option value="iterative">Binary Search Iteratif</option>
+              <option value="recursive">Binary Search Rekursif</option>
+            </select>
+          </label>
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium">Nilai akhir (0-100)</span>
+            <input id="target-score" class="form-control" type="number" min="0" max="100" step="any" placeholder="Contoh: 75" required>
+          </label>
+          <button id="search-button" class="primary-button w-full" type="submit" disabled>
+            <i data-lucide="search" class="mr-2 h-4 w-4"></i> Cari nilai
+          </button>
+        </form>
+        <div id="search-result" class="mt-5 rounded-xl border border-white/10 bg-slate-900/70 p-4" aria-live="polite">
+          <p class="text-sm">Hasil pencarian akan ditampilkan di sini.</p>
+        </div>
+      </div>
+    </section>
+
+      <section class="glass-card rounded-2xl p-5 sm:p-6">
+        <h2 class="text-xl font-bold">3. Benchmark kedua algoritma</h2>
+        <p class="mt-1 text-sm">Ukur performa pada beberapa ukuran input. Pilih best case (target tepat di elemen tengah, ditemukan pada perbandingan pertama) atau worst case (target tidak ditemukan karena lebih besar dari nilai maksimum, sehingga pencarian berjalan hingga interval habis).</p>
+        <form id="benchmark-form" class="mt-5 space-y-4">
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium">Skenario pengujian</span>
+            <select id="benchmark-scenario" class="form-control">
+              <option value="best">Best case</option>
+              <option value="worst" selected>Worst case</option>
+            </select>
+          </label>
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium">Ukuran input maksimum</span>
+            <select id="benchmark-size" class="form-control">
+              <option value="250">250 data</option>
+              <option value="500">500 data</option>
+              <option value="750">750 data</option>
+              <option value="1000" selected>1000 data</option>
+            </select>
+          </label>
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium">Pengulangan per sampel</span>
+            <select id="benchmark-repetitions" class="form-control">
+              <option value="10000">10.000 kali</option>
+              <option value="20000">20.000 kali</option>
+              <option value="50000">50.000 kali</option>
+              <option value="100000">100.000 kali</option>
+              <option value="500000">500.000 kali</option>
+              <option value="1000000" selected>1.000.000 kali</option>
+            </select>
+          </label>
+          <button id="benchmark-button" class="primary-button w-full" type="submit" disabled>
+            <i data-lucide="activity" class="mr-2 h-4 w-4"></i> Jalankan benchmark
+          </button>
+        </form>
+        <p id="benchmark-message" class="mt-4 text-sm" aria-live="polite">
+          Muat dataset terlebih dahulu untuk mengaktifkan benchmark.
+        </p>
+      </div>
+    </section>
+
+    <section class="glass-card rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold">4. Tabel perbandingan running time</h2>
+          <p class="mt-1 text-sm">Waktu merupakan median dari beberapa sampel dan dinyatakan dalam mikrodetik per pencarian.</p>
+          <p id="benchmark-table-scenario" class="mt-1 text-xs"></p>
+        </div>
+        <button id="export-button" class="secondary-button" type="button" disabled>
+          <i data-lucide="download" class="mr-2 h-4 w-4"></i> Ekspor CSV
+        </button>
+      </div>
+      <div class="mt-5 overflow-x-auto">
+        <table class="data-table w-full min-w-[620px]">
+          <thead>
+            <tr>
+              <th>Ukuran input (n)</th>
+              <th>Iteratif (µs)</th>
+              <th>Rekursif (µs)</th>
+              <th>Rasio rekursif / iteratif</th>
+            </tr>
+          </thead>
+          <tbody id="benchmark-table-body">
+            <tr><td colspan="4" class="py-8 text-center">Belum ada hasil benchmark.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="glass-card rounded-2xl p-5 sm:p-6">
+      <div>
+        <h2 class="text-xl font-bold">5. Grafik running time</h2>
+        <p class="mt-1 text-sm">Bandingkan perubahan waktu eksekusi saat ukuran input bertambah.</p>
+      </div>
+      <div class="chart-wrap mt-5">
+        <canvas id="benchmark-chart" aria-label="Grafik perbandingan running time Binary Search iteratif dan rekursif" role="img"></canvas>
+      </div>
+      <p class="mt-4 text-xs leading-5">
+        Catatan: hasil benchmark juga dipengaruhi oleh resolusi timer browser yang dibulatkan. Pada skenario best case, satu pencarian hanya memakan puluhan nanodetik sehingga selisih satu tick timer terlihat sebagai lonjakan pada tabel dan grafik. Fluktuasi kecil tersebut adalah noise pengukuran, bukan pertumbuhan waktu terhadap n. Gunakan jumlah pengulangan yang lebih besar, misal 1.000.000 dan jalankan benchmark beberapa kali untuk memperoleh hasil yang lebih stabil.
+      </p>
+    </section>
+
+    <section class="glass-card rounded-2xl p-5 sm:p-6">
+      <h2 class="text-xl font-bold">6. Catatan analisis</h2>
+      <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <article class="min-w-0 rounded-xl border border-indigo-300/20 bg-indigo-300/5 p-4">
+          <h3 class="font-semibold text-indigo-200">Pseudocode binary search iteratif</h3>
+          <pre class="mt-3 overflow-x-auto rounded-lg bg-slate-900/70 p-3 font-mono text-xs leading-6"><code>function binarySearchIteratif(A[0..n-1], target)
+    left ← 0
+    right ← n - 1
+    while left ≤ right do
+        middle ← (left + (right - left)) div 2
+        if A[middle].finalScore = target then
+            return middle
+        else if A[middle].finalScore &lt; target then
+            left ← middle + 1
+        else
+            right ← middle - 1
+    return -1</code></pre>
+        </article>
+        <article class="min-w-0 rounded-xl border border-cyan-300/20 bg-cyan-300/5 p-4">
+          <h3 class="font-semibold text-cyan-200">Pseudocode binary search rekursif</h3>
+          <pre class="mt-3 overflow-x-auto rounded-lg bg-slate-900/70 p-3 font-mono text-xs leading-6"><code>function binarySearchRekursif(A[0..n-1], target, left, right)
+    if left &gt; right then
+        return -1
+    middle ← (left + (right - left)) div 2
+    if A[middle].finalScore = target then
+        return middle
+    else if A[middle].finalScore &lt; target then
+        return binarySearchRekursif(A, target, middle + 1, right)
+    else
+        return binarySearchRekursif(A, target, left, middle - 1)</code></pre>
+        </article>
+      </div>
+      <article class="rounded-xl border border-indigo-300/20 bg-indigo-300/5 p-4 mt-5">
+        <h3 class="font-semibold text-indigo-200">Kompleksitas waktu</h3>
+        <p class="mt-2 text-sm leading-6">Best case: O(1), ketika elemen tengah langsung cocok<br>Worst case: O(log n), karena ruang pencarian dibagi dua pada setiap langkah</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="pb-5 text-center text-xs">
+    <p>Dibuat oleh Kelompok Sigma S1IF-13-01 untuk tugas besar Analisis Kompleksitas Algoritma tahun ajaran 2026/2027</p>
+  </footer>
+</body>
+</html>
